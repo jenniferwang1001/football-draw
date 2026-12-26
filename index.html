@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+  <meta name="football-draw" content="standalone">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06372f">
@@ -522,8 +523,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { modes, c
       tab.setAttribute('aria-pressed', String(on))
     }
     if (current === 'matches') {
-      if (!nine.isConnected) actions.prepend(nine)
-    } else nine.remove()
+      if (!nine.parentNode) actions.insertBefore(nine, full)
+    } else if (nine.parentNode) actions.removeChild(nine)
     full.setAttribute('aria-label', '一键抽签，抽取全部 ' + matches.length + ' 场')
     summary.textContent = drawn ? '' : hints[current]
     if (drawn) {
@@ -557,7 +558,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { modes, c
         }
       }
     }
-    board.replaceChildren(content)
+    // Older embedded mobile browsers may lack Element.replaceChildren.
+    board.textContent = ''
+    board.appendChild(content)
   }
 
   function draw(action) {
@@ -576,6 +579,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { modes, c
   nine.addEventListener('click', () => draw('nine'))
   render()
 })()
+</script>
+<script>
+if (location.protocol !== 'file:' && window.isSecureContext && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+    // Private browsing and embedded browsers can disable local caching.
+  })
+}
 </script>
 </body>
 </html>
